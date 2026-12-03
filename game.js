@@ -1,12 +1,7 @@
 var __defProp = Object.defineProperty;
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __esm = (fn, res, err) => function __init() {
-  if (err) throw err[0];
-  try {
-    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
-  } catch (e) {
-    throw err = [e], e;
-  }
+var __esm = (fn, res) => function __init() {
+  return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -19558,7 +19553,6 @@ function drawDetailedFighterModel(ctx, opts) {
     ctx.restore();
   }
   switch (jobId) {
-    // --- SECTOR 1: EMERGENCY & TACTICAL ---
     case "emerg_firefighter": {
       ctx.fillStyle = THEME.crimson;
       ctx.strokeStyle = inkStroke;
@@ -19647,7 +19641,6 @@ function drawDetailedFighterModel(ctx, opts) {
       ctx.stroke();
       break;
     }
-    // --- SECTOR 2: MEDICAL & SCIENCE ---
     case "med_surgeon": {
       drawCircle(0, -25, 9.5, THEME.teal, inkStroke, 2);
       drawBox(-4, -20, 11, 6, THEME.teal, inkStroke, 1.8);
@@ -19722,7 +19715,6 @@ function drawDetailedFighterModel(ctx, opts) {
       drawLimb(-11 * facing, 2, -20 * facing, -7, THEME.crimson, 3.5);
       break;
     }
-    // --- SECTOR 3: TRADES & ENGINEERING ---
     case "trades_electrician": {
       drawCircle(0, -24, 10.5, THEME.amber, inkStroke, 2.4);
       drawLimb(hx, hy + 6, hx + 8 * facing, hy - 14, THEME.teal, 3.8);
@@ -19786,7 +19778,6 @@ function drawDetailedFighterModel(ctx, opts) {
       drawCircle(hx + 13 * facing, hy - 2, 4.5, "#FFFFFF", THEME.teal, 2);
       break;
     }
-    // --- SECTOR 4: SERVICE, LOGISTICS & STREET ---
     case "service_chef": {
       drawBox(-7, -37, 14, 13, THEME.parchment, inkStroke, 2.4);
       drawCircle(hx + 6 * facing, hy - 2, 7.5, "#12161E", THEME.amber, 2.4);
@@ -19850,7 +19841,6 @@ function drawDetailedFighterModel(ctx, opts) {
       drawLimb(hx + 6 * facing, hy - 14, hx + 13 * facing, hy - 20, THEME.parchment, 2.5);
       break;
     }
-    // --- SECTOR 5: INTEL, MEDIA & SPECIALIST ---
     case "intel_journalist": {
       drawCircle(0, -25, 9.5, THEME.amber, inkStroke, 2);
       drawBox(hx - 3, hy - 7, 10, 9, "#12161E", THEME.parchment, 2);
@@ -33768,10 +33758,19 @@ function pickChampionCombatResolveLine(classId, seed = 0) {
   return list[Math.abs(seed) % Math.max(1, list.length)] ?? prof.dossierSampleLine;
 }
 var MUTEX_CANCEL_DELAY_MS = 50;
+function condenseChampionCue(raw, maxChars = 90) {
+  const clean = raw.replace(/\s+/g, " ").trim();
+  if (clean.length <= maxChars) return clean;
+  const firstSentence = clean.match(/[^.!?]+[.!?]+/)?.[0]?.trim();
+  if (firstSentence && firstSentence.length <= maxChars) return firstSentence;
+  const sliced = clean.slice(0, maxChars);
+  const lastSpace = sliced.lastIndexOf(" ");
+  return (lastSpace > 30 ? sliced.slice(0, lastSpace) : sliced).trim();
+}
 function speakChampionLine(text, classId, opts = {}) {
   const isMuted = Boolean(opts.isMuted);
   if (isMuted) return 0;
-  const cleanText = sanitizeChampionLineForSpeech(text);
+  const cleanText = condenseChampionCue(sanitizeChampionLineForSpeech(text), 90);
   if (!cleanText) return 0;
   const profile = getChampionVoiceProfile(classId);
   if (opts.playHeadsetChirp !== false && !gameAudio.getMuteState()) {
@@ -43403,7 +43402,6 @@ function evaluateAll120Achievements(ctx) {
         return Math.max(savedVal, st.flawlessZoneClearsTotal);
       case 20:
         return fullCampaignsTotal;
-      // Category 02 (21..40)
       case 21:
       case 22:
       case 23:
@@ -43437,7 +43435,6 @@ function evaluateAll120Achievements(ctx) {
         return secretUnlockedMap.get("SE_07") ? 1 : 0;
       case 40:
         return secretUnlockedMap.get("SE_08") ? 1 : 0;
-      // Category 03 (41..60)
       case 41:
       case 42:
       case 43:
@@ -43467,7 +43464,6 @@ function evaluateAll120Achievements(ctx) {
       case 59:
       case 60:
         return Math.max(savedVal, statusTotal);
-      // Category 04 (61..80)
       case 61:
       case 62:
       case 63:
@@ -43536,7 +43532,6 @@ function evaluateAll120Achievements(ctx) {
       case 79:
       case 80:
         return Math.max(savedVal, st.crisisHeroicBypassesTotal);
-      // Category 05 (81..100)
       case 81:
       case 82:
       case 83:
@@ -43568,7 +43563,6 @@ function evaluateAll120Achievements(ctx) {
       case 99:
       case 100:
         return maxGear;
-      // Category 06 (101..120)
       case 101:
       case 102:
       case 103:
@@ -43608,7 +43602,6 @@ function evaluateAll120Achievements(ctx) {
         return ctx.highScore;
       case 120:
         return 0;
-      // Computed after pass 1!
       default:
         return savedVal;
     }
@@ -45167,10 +45160,6 @@ function CodexLivePreviewCanvas(props) {
           stageBeat.partyLineEn,
           stageBeat.partyLineVi
         );
-        void isVi;
-        void getLocalizedJob;
-        void getLocalizedPosition;
-        void generateChampionCombatThought;
         if (reconFocusOption === "NONE") {
           const objTag = `\u{1F3AF} ${trProse(
             lang,
@@ -46074,7 +46063,6 @@ function CodexLivePreviewCanvas(props) {
           ctx.font = DS.canvasFont.meta;
           ctx.textAlign = "center";
           ctx.fillText("\u{1F969} \u{1F4A7} \u26A1 \u{1F529} \u{1F9EC}", W * 0.82, floorY + 24);
-          void CHALLENGE_DIRECTIVES;
         }
         const tutTitles = [
           tr(
@@ -52466,7 +52454,6 @@ function getBattleFormationLayout(side, slotIdx, totalSlots, W, H, options) {
         depthScale = 0.9;
         break;
       case 4:
-      // S5 (Back-Lower, Rear Flank)
       default:
         xRatio = 0.125;
         yMult = 0.78;
@@ -52496,7 +52483,6 @@ function getBattleFormationLayout(side, slotIdx, totalSlots, W, H, options) {
         depthScale = 0.9;
         break;
       case 4:
-      // E5 (Back-Lower Flank)
       default:
         xRatio = 0.875;
         yMult = 0.78;
@@ -52526,7 +52512,6 @@ function getBattleFormationLayout(side, slotIdx, totalSlots, W, H, options) {
         depthScale = 0.9;
         break;
       case 4:
-      // E5 (Back-Lower Flank)
       default:
         xRatio = 0.875;
         yMult = 0.78;
@@ -53911,9 +53896,6 @@ var EntityActionPreviewCanvas = ({
       label: tr(lang, "Guard Stance", "Th\u1EBF Ph\xF2ng Th\u1EE7")
     }
   ];
-  void previewDosLabels;
-  void triggerButtons;
-  void onSelectDossierTab;
   const entityIdForSfx = job?.id ?? enemy?.id ?? "emerg_firefighter";
   const isEnemyEntity = Boolean(!job && enemy);
   const auditionPan = isEnemyEntity ? 0.24 : -0.24;
@@ -55049,7 +55031,6 @@ var ZoneBattleDioramaPreview = ({
             depthScale = 0.9;
             break;
           case 4:
-          // E5 Back-Lower Flank
           default:
             xRatio = 0.79;
             yMult = 0.76;
@@ -55375,7 +55356,6 @@ var SquadFormationDioramaPreview = ({
           depthScale = 0.9;
           break;
         case 4:
-        // S5 Back-Lower Flank
         default:
           xRatio = 0.21;
           yMult = 0.76;
@@ -55600,7 +55580,6 @@ var SquadFormationDioramaPreview = ({
     const logicalH = Math.round(rect.height);
     const px = (e.clientX - rect.left) * (logicalW / rect.width);
     const py = (e.clientY - rect.top) * (logicalH / rect.height);
-    void onInspectJob;
     const sortedByFront = [0, 1, 2, 3, 4].map((slotIdx) => ({
       slotIdx,
       pos: getSquadDioramaCoords(slotIdx, logicalW, logicalH)
@@ -55924,7 +55903,6 @@ function getCampHorseshoeSeatCoords(slotIdx, W, H) {
     case 3:
       return { x: W * 0.69, y: H * 0.45 };
     case 4:
-    // S5 — Right Foreground Wing
     default:
       return { x: W * 0.86, y: H * 0.62 };
   }
@@ -56795,11 +56773,6 @@ var SurvivorBaseCampDiorama = ({
       }
     }
   };
-  void selectedBuildingId;
-  void isFullscreenCampfire;
-  void onToggleFullscreenCampfire;
-  void onInspectJob;
-  void onSelectBuilding;
   return /* @__PURE__ */ jsx9("div", { className: "relative w-full flex-1 min-h-0 rounded-xl overflow-hidden border-2 border-[#E5A93C] bg-[#0B0D10] shadow-[0_8px_28px_rgba(0,0,0,0.8)]", children: /* @__PURE__ */ jsx9(
     "canvas",
     {
@@ -57087,7 +57060,6 @@ var HubZoneLivePreviewCanvas = ({
           ctx.arc(podX, floorY - 64, 95, 0, Math.PI * 2);
           ctx.fill();
         }
-        void lv;
         ctx.restore();
       };
       if (mode === "FACILITY" || mode === "RESERVES") {
@@ -59437,7 +59409,9 @@ function App() {
       } else {
         try {
           safeCancelSpeech();
-          const utter = new SpeechSynthesisUtterance(curBeat.text);
+          const rawCue = curBeat.text.replace(/\s+/g, " ").trim();
+          const shortCue = rawCue.length <= 90 ? rawCue : rawCue.match(/[^.!?]+[.!?]+/)?.[0]?.trim() || rawCue.slice(0, 90);
+          const utter = new SpeechSynthesisUtterance(shortCue);
           pinActiveUtterance(utter);
           const { voice } = selectBestNeuralVoice(language, curBeat.speakerRole);
           utter.lang = voice?.lang || LANG_TO_BCP47[language] || "en-US";
@@ -59683,7 +59657,6 @@ function App() {
   isFieldManualOpenRef.current = isFieldManualOpen;
   const manualSectionTabRef = useRef9(manualSectionTab);
   manualSectionTabRef.current = manualSectionTab;
-  void storyModalActTab;
   const isAchievementsOpenRef = useRef9(isAchievementsOpen);
   isAchievementsOpenRef.current = isAchievementsOpen;
   const isLanguageModalOpenRef = useRef9(isLanguageModalOpen);
@@ -60455,7 +60428,6 @@ function App() {
         wavePhase,
         isEliteCacheNode
       });
-      void directive;
       const hpScaleMult = calibrated.hpMult;
       const atkScaleMult = calibrated.atkMult;
       const defScaleAdd = calibrated.defBonus;
@@ -62843,7 +62815,6 @@ function App() {
         resWorkers[bId] = (resWorkers[bId] ?? 0) + 1;
       });
       const stageMult = playthroughTier.resourceYieldMult * humanCommandEfficiency * (isMilestoneBossWave ? 1.5 : 1) * (hadSalvageLuckBoon ? 1.25 : 1);
-      void directive;
       const planRes = rewardPlan.grantedResources;
       const all50FallbackResBonus = isRescueStage && !rescuedJob ? 12 : 0;
       const foodLoot = Math.max(
@@ -67472,7 +67443,6 @@ function App() {
   }, [activeBgmTrack.id]);
   const rawStarterJob = CLASSES.find((c) => c.id === starterJobId) ?? starterCarouselPool[0] ?? CLASSES[0];
   const currentStarterJob = getLocalizedJob(rawStarterJob, language);
-  void currentStarterJob;
   const currentScenarioLoc = getLocalizedScenario(selectedScenario, language);
   const currentLangOption = LANGUAGE_OPTIONS.find((l) => l.code === language) ?? LANGUAGE_OPTIONS[0];
   const isAllMuted = isMusicMuted && isSfxMuted;
@@ -67487,7 +67457,6 @@ function App() {
     );
     return `${ext.scavengedFound.replace(" +1", "")}: ${names.join(" \u2022 ")}`;
   }, [lastRewardItemIds, language, ext]);
-  void localizedRewardText;
   const activeReconBuff = useMemo5(
     () => computeReconRetryBuff(supportTracker, selectedScenario),
     [supportTracker, selectedScenario]
@@ -67749,7 +67718,6 @@ function App() {
                 }
               ),
               (() => {
-                void drawTurnOrderQueueStrip;
                 const curStoryChapter = buildZoneStageStoryDispatch(
                   gameState.level,
                   selectedScenario
@@ -69037,7 +69005,7 @@ function App() {
                       {
                         className: `${modal16by9Frame} flex flex-col gap-2.5 bg-[#12161E] border-2 border-[#3EBA8B] rounded-2xl p-4 sm:p-5 shadow-[0_24px_64px_rgba(0,0,0,0.95)] text-[#F2ECE1]`,
                         children: [
-                          void isVi,
+                          void 0,
                           /* @__PURE__ */ jsxs6("div", { className: "w-full h-[50px] shrink-0 flex items-center justify-between gap-2 pb-2 border-b border-[#262F3F] overflow-hidden", children: [
                             /* @__PURE__ */ jsxs6("div", { className: "flex items-center gap-2.5 min-w-0", children: [
                               /* @__PURE__ */ jsxs6("span", { className: "ds-meta px-2.5 py-1 rounded bg-[#3EBA8B] text-[#05070A] font-extrabold uppercase shrink-0", children: [
@@ -70549,10 +70517,6 @@ function App() {
                                   )
                                 ] }),
                                 (() => {
-                                  void spotlightReconOpt;
-                                  void isReconChosen;
-                                  void hasReconSpecialist;
-                                  void postBattleReconSlide;
                                   const laneNodes = generateStage3LaneNodes(
                                     targetStage,
                                     totalNodes,
@@ -71750,7 +71714,7 @@ function App() {
                             ] })
                           ] }),
                           /* @__PURE__ */ jsxs6("div", { className: "ds-meta w-full flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5 text-[#9BA4B4]", children: [
-                            /* @__PURE__ */ jsx9("span", { children: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026 Developed by MrLuke1618.") }),
+                            /* @__PURE__ */ jsx9("span", { children: "@2026 Developed by MrLuke1618." }),
                             !confirmResetOpen ? /* @__PURE__ */ jsxs6(
                               "button",
                               {
@@ -74925,7 +74889,7 @@ function App() {
                       {
                         className: `${modal16by9Frame} flex flex-col gap-2 bg-[#12161E] border-2 rounded-2xl p-4 sm:p-5 shadow-2xl text-[#F2ECE1] ${rosterViewTab === "CHAMPIONS" ? "border-[#3EBA8B]" : "border-[#D64545]"}`,
                         children: [
-                          void DossierTabLiveCanvas,
+                          void 0,
                           /* @__PURE__ */ jsxs6("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#262F3F] shrink-0", children: [
                             /* @__PURE__ */ jsxs6("div", { children: [
                               /* @__PURE__ */ jsxs6("div", { className: "ds-meta text-[#647084] uppercase", children: [
@@ -75936,13 +75900,6 @@ function App() {
                 );
               })(),
               isFieldManualOpen && (() => {
-                void manualCategoryFilter;
-                void setManualCategoryFilter;
-                void manualSectionTab;
-                void setManualSectionTab;
-                void localizedManual;
-                void POSITIVE_EFFECTS_LIST;
-                void NEGATIVE_EFFECTS_LIST;
                 const safeIdx = clamp(
                   manualCardIndex,
                   0,
@@ -77067,12 +77024,6 @@ function App() {
                 );
               })(),
               isStoryLogOpen && (() => {
-                void storyOverlayMode;
-                void setStoryOverlayMode;
-                void storyRightDeckSlide;
-                void setStoryRightDeckSlide;
-                void CAMPAIGN_STORY_20_CHAPTERS;
-                void STORY_ACTS_SUMMARY;
                 const isVi = language === "vi";
                 const clampedCursor = clamp(storyModalStageCursor, 1, 20);
                 const activeChapter = buildZoneStageStoryDispatch(
@@ -77211,7 +77162,7 @@ function App() {
                                   children: "\u25C0"
                                 }
                               ),
-                              void isVi,
+                              void 0,
                               /* @__PURE__ */ jsx9("span", { className: "ds-meta px-2.5 py-1 rounded bg-[#292012] border border-[#E5A93C] text-[#E5A93C] max-w-[260px] truncate", children: `${tr(language, "STAGE", "TR\u1EA0M")} ${String(
                                 clampedCursor
                               ).padStart(2, "0")}/20 \u2022 ${activeChapter.movieCodeLabel}` }),
@@ -78587,7 +78538,7 @@ function App() {
                                     );
                                     const endObjDone = stageObjectiveStateRef.current.scenarioId === selectedScenario && stageObjectiveStateRef.current.stage === gameState.level && stageObjectiveStateRef.current.completed;
                                     return /* @__PURE__ */ jsxs6("div", { className: "flex-1 min-h-0 bg-[#12161E] border border-[#262F3F] rounded-xl p-3 flex flex-col justify-center gap-1.5 overflow-hidden", children: [
-                                      void isViOut,
+                                      void 0,
                                       /* @__PURE__ */ jsxs6("div", { className: "flex items-center justify-between gap-2", children: [
                                         /* @__PURE__ */ jsxs6("span", { className: "ds-meta text-[#E5A93C] uppercase truncate", children: [
                                           "\u{1F4DC}",
@@ -79012,7 +78963,7 @@ function App() {
                                           style: isChosenNext || isHistMatch ? { borderColor: nd.accentColor } : void 0,
                                           className: `flex-1 min-h-0 rounded-lg p-2.5 border text-left flex flex-col justify-center gap-1 overflow-hidden transition-all ${isChosenNext || isHistMatch ? "bg-[#12161E] border-2 shadow" : "bg-[#12161E]/80 border-[#262F3F]"}`,
                                           children: [
-                                            void isViMap,
+                                            void 0,
                                             /* @__PURE__ */ jsxs6("div", { className: "ds-meta truncate", style: { color: nd.accentColor }, children: [
                                               nd.icon,
                                               " ",
@@ -79120,7 +79071,7 @@ function App() {
                                   )
                                 ] }),
                                 /* @__PURE__ */ jsxs6("h2", { className: "ds-h1 text-[#F2ECE1] m-0 truncate", children: [
-                                  void isViCr,
+                                  void 0,
                                   tr(language, dil.titleEn, dil.titleVi)
                                 ] })
                               ] })
