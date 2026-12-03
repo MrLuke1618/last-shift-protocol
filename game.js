@@ -71750,7 +71750,7 @@ function App() {
                             ] })
                           ] }),
                           /* @__PURE__ */ jsxs6("div", { className: "ds-meta w-full flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5 text-[#9BA4B4]", children: [
-                            /* @__PURE__ */ jsx9("span", { children: "@2026 Developed by MrLuke1618." }),
+                            /* @__PURE__ */ jsx9("span", { children: (new Date().getFullYear() > 2026 ? `@2026 - ${new Date().getFullYear()}. Developed by MrLuke1618` : "@2026 Developed by MrLuke1618.") }),
                             !confirmResetOpen ? /* @__PURE__ */ jsxs6(
                               "button",
                               {
